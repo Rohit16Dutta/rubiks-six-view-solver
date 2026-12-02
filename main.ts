@@ -9,8 +9,8 @@ import { axisViews, initOptimal, phase1Bound } from './optimal.mjs';
 
 const I = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-const NODES = +(process.env.TP_NODES ?? 2_000_000);
-const DEEP = +(process.env.DEEP ?? 12_000_000);
+const NODES = +(process.env.TP_NODES ?? 6_000_000);
+const DEEP = +(process.env.DEEP ?? 0);
 
 const inverse = (c) => {
   const r = new Cube();
