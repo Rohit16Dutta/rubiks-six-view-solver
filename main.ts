@@ -4,12 +4,12 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Cube, moveName } from './cube.mjs';
-import { initTables, solve } from './twophase.mjs';
-import { axisViews } from './optimal.mjs';
+import { COORD, initTables, solve } from './twophase.mjs';
+import { axisViews, initOptimal, phase1Bound } from './optimal.mjs';
 
 const I = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-const NODES = +(process.env.TP_NODES ?? 10_000_000);
+const NODES = +(process.env.TP_NODES ?? 5_000_000);
 
 const inverse = (c) => {
   const r = new Cube();
@@ -20,6 +20,8 @@ const inverse = (c) => {
 const invMove = (m) => m - (m % 3) + (2 - (m % 3));
 
 initTables();
+initOptimal();
+const bound = process.env.NOBOUND ? null : phase1Bound(COORD);
 for (const id of readdirSync(I).sort()) {
   const facelets = readFileSync(join(I, id, 'cube.txt'), 'utf8').trim();
   const cube = Cube.fromFacelets(facelets);
@@ -28,7 +30,7 @@ for (const id of readdirSync(I).sort()) {
   for (const inv of [false, true]) {
     const start = inv ? inverse(cube).toFacelets() : facelets;
     for (const [f, back] of axisViews(start)) {
-      const r = solve(Cube.fromFacelets(f), { maxLength: best.length - 1, nodes: NODES }).moves;
+      const r = solve(Cube.fromFacelets(f), { maxLength: best.length - 1, nodes: NODES, bound }).moves;
       if (!r) continue;
       let moves = r.map((m) => back[m]);
       if (inv) moves = moves.reverse().map(invMove);

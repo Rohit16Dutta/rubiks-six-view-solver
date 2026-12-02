@@ -118,7 +118,7 @@ function permutationIndex(corners, start, end, fromEnd = false) {
   };
 }
 
-const COORD = {
+export const COORD = {
   twist: {
     set(cube, twist) {
       let parity = 0;
@@ -301,7 +301,7 @@ export function initTables() {
  * cubejs's solve does); otherwise it goes on for shorter ones until `nodes` are spent. {moves, nodes}; moves null when
  * none fits maxLength.
  */
-export function solve(cube, { maxLength = 22, nodes = Infinity, first = false } = {}) {
+export function solve(cube, { maxLength = 22, nodes = Infinity, first = false, bound = null } = {}) {
   initTables();
   const flip0 = COORD.flip.get(cube);
   const twist0 = COORD.twist.get(cube);
@@ -318,7 +318,9 @@ export function solve(cube, { maxLength = 22, nodes = Infinity, first = false } 
   let spent = 0;
   let stop = false;
 
-  const dist1 = (flip, twist, slice) => Math.max(T.sliceFlip[N_SLICE1 * flip + slice], T.sliceTwist[N_SLICE1 * twist + slice]);
+  const dist0 = (flip, twist, slice) => Math.max(T.sliceFlip[N_SLICE1 * flip + slice], T.sliceTwist[N_SLICE1 * twist + slice]);
+  // bound: an extra exact phase-1 lower bound (optimal.mjs's table), the larger of the two kept
+  const dist1 = bound ? (flip, twist, slice) => { const a = dist0(flip, twist, slice), b = bound(flip, twist, slice); return a > b ? a : b; } : dist0;
   const dist2 = (urtodf, urftodlf, frtobr, parity) =>
     Math.max(T.sliceURtoDFParity[(N_SLICE2 * urtodf + frtobr) * 2 + parity], T.sliceURFtoDLFParity[(N_SLICE2 * urftodlf + frtobr) * 2 + parity]);
 
@@ -376,7 +378,7 @@ export function solve(cube, { maxLength = 22, nodes = Infinity, first = false } 
       if (dist1(flip, twist, slice) === 0 && (depth === 0 || !IN_MOVES2[path[depth - 1]])) startPhase2(depth);
       return;
     }
-    if (dist1(flip, twist, slice) > togo) return;
+    if (dist0(flip, twist, slice) > togo || (bound && bound(flip, twist, slice) > togo)) return;
     const next = NEXT1[last];
     for (let k = 0; k < next.length; k++) {
       const m = next[k];

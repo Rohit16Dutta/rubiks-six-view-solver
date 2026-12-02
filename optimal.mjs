@@ -138,3 +138,17 @@ export function solveOptimal(facelets, upper, budget) {
   }
   return null;
 }
+
+/** The exact phase-1 distance (capped) on the UD axis, taking twophase.mjs's flip, twist and slice (0..494) coordinates. */
+export function phase1Bound(COORD) {
+  const fac = (set) => {
+    const c = new Cube(); set(c);
+    const free = [...Array(12).keys()].filter((e) => !c.ep.includes(e)); // a partial set leaves -1: fill in the rest
+    c.ep = c.ep.map((e) => (e >= 0 && e < 12 ? e : free.shift()));
+    return [...c.toFacelets()];
+  };
+  const fM = Int32Array.from({ length: 2048 }, (_, f) => OF.ids.get(projF(fac((c) => COORD.flip.set(c, f)))));
+  const tM = Int32Array.from({ length: 2187 }, (_, t) => OT.ids.get(projT(fac((c) => COORD.twist.set(c, t)))));
+  const sM = Int32Array.from({ length: 495 }, (_, s) => OS.ids.get(projS(fac((c) => COORD.FRtoBR.set(c, s * 24)))));
+  return (flip, twist, slice) => get(idx(tM[twist], fM[flip], sM[slice]));
+}
