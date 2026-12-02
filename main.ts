@@ -9,7 +9,7 @@ import { axisViews } from './optimal.mjs';
 
 const I = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-const NODES = +(process.env.TP_NODES ?? 12_000_000);
+const NODES = +(process.env.TP_NODES ?? 10_000_000);
 
 const inverse = (c) => {
   const r = new Cube();
