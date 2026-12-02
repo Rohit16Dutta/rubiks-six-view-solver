@@ -127,6 +127,11 @@ export function solveOptimal(facelets, upper, budget) {
     }
     return false;
   }
+  if (upper < 0) { // descend: look for any answer one move shorter than the last, while the budget lasts
+    let best = null;
+    for (let d = -upper - 1; d > 0 && !stop; d--) { if (!dfs(0, d, -9)) break; best = Array.from(path.subarray(0, d)); }
+    return best;
+  }
   for (let d = 0; d < upper; d++) {
     if (dfs(0, d, -9)) return Array.from(path.subarray(0, d));
     if (stop) return null;
